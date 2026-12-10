@@ -166,10 +166,68 @@
 
     /* Chart text (inline SVG) */
     .chart text { font-family: var(--display); font-size: 12px; fill: var(--muted); }
-    .chart .label-rent { fill: var(--accent); font-weight: 700; font-size: 14px; }
-    .chart .label-wage { fill: #8a5a00; font-weight: 700; font-size: 14px; }
     .chart .cat { font-size: 13px; fill: var(--ink); }
     .chart .val { font-size: 14px; font-weight: 700; fill: var(--ink); }
+
+    /* ---------- Story preview card (links to the full story) ---------- */
+    .preview {
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--panel);
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .preview-hero {
+      background: linear-gradient(135deg, #3b6b7d, #274558);
+      border-bottom: 5px solid #c8923a;
+      color: #ffffff;
+      padding: 1.5rem 1.5rem 1.25rem;
+    }
+    .preview-title {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(1.4rem, 3vw, 1.9rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    .preview:hover .preview-title { text-decoration: underline; text-underline-offset: 4px; }
+    .preview-sub {
+      font-size: 1.0625rem;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 1.25rem;
+    }
+    .preview-by {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 2.5rem;
+      font-family: var(--display);
+      font-size: 0.9375rem;
+    }
+    .preview-by span { display: block; color: rgba(255, 255, 255, 0.7); font-size: 0.8125rem; }
+    .preview-toc { padding: 1.1rem 1.5rem 1.25rem; }
+    .preview-toc-title {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1rem;
+      padding-left: 0.6rem;
+      border-left: 4px solid #c8923a;
+      margin-bottom: 0.5rem;
+    }
+    .preview-toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      color: var(--muted);
+      columns: 1;
+    }
+    @media (min-width: 560px) { .preview-toc ul { columns: 2; column-gap: 1.5rem; } }
+    .preview-toc li { padding: 0.15rem 0; break-inside: avoid; }
 
     /* ---------- Code block ---------- */
     details.code { border-top: 1px solid var(--line); }
@@ -259,7 +317,7 @@
       <div class="wrap">
         <h1>Data stories, with the code shown.</h1>
         <p>I'm Rhett Nelson, an actuarial science student at BYU. Each project below pairs a story with the R code that produced it, so you can check the numbers and reuse the method.</p>
-        <p>Click “Show R code” on any story to read the script or copy it.</p>
+        <p>Open any story to read it, then click “Show R code” to read the script or copy it.</p>
         <ul class="tools" aria-label="Tools I use">
           <li>R</li>
           <li>tidyverse</li>
@@ -275,80 +333,46 @@
       <div class="wrap">
         <h2>Stories</h2>
 
-        <!-- ---------- STORY 1 ---------- -->
+        <!-- ---------- STORY 1: Unit 6 project (trail data) ---------- -->
         <article class="story">
           <div class="story-body">
             <div>
-              <p class="story-meta">Housing &middot; Published 12 March 2025</p>
-              <h3>Rents rose faster than paychecks</h3>
-              <p>Sample text: summarise your finding in two or three sentences. Say what the data shows, where it comes from, and what readers should take away.</p>
+              <p class="story-meta">Outdoors &middot; Published 9 December 2026</p>
+              <h3>What makes a trail knock your wool socks off?</h3>
+              <p>Every hiker has a favorite trail, but is there a pattern behind what makes one great? I used trail data from AllTrails to find which features go with higher ratings, and which ones don't matter as much as you'd think.</p>
               <p class="story-links">
                 <a href="Unit-6-Project.html">Read the full story</a>
-                <a href="data/rent.csv">Download the data</a>
               </p>
             </div>
 
             <figure>
-              <svg class="chart" viewBox="0 0 640 320" role="img" aria-labelledby="c1t c1d">
-                <title id="c1t">Rent and wage growth, 2015 to 2024</title>
-                <desc id="c1d">Sample line chart. Rent rises to 158 on an index where 2015 equals 100, while wages rise to 132.</desc>
-                <!-- gridlines -->
-                <g stroke="#cfd8e0" stroke-width="1">
-                  <line x1="50" y1="260" x2="560" y2="260"/>
-                  <line x1="50" y1="187" x2="560" y2="187"/>
-                  <line x1="50" y1="113" x2="560" y2="113"/>
-                  <line x1="50" y1="40" x2="560" y2="40"/>
-                </g>
-                <g text-anchor="end">
-                  <text x="42" y="264">100</text>
-                  <text x="42" y="191">120</text>
-                  <text x="42" y="117">140</text>
-                  <text x="42" y="44">160</text>
-                </g>
-                <g text-anchor="middle">
-                  <text x="50" y="282">2015</text>
-                  <text x="276" y="282">2019</text>
-                  <text x="560" y="282">2024</text>
-                </g>
-                <!-- wages -->
-                <polyline fill="none" stroke="#d98e04" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"
-                  points="50,260 106.7,252.7 163.3,241.7 220,230.7 276.7,219.7 333.3,208.7 390,194 446.7,175.7 503.3,157.3 560,142.7"/>
-                <!-- rent -->
-                <polyline fill="none" stroke="#0b6e7f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"
-                  points="50,260 106.7,245.3 163.3,227 220,205 276.7,186.7 333.3,172 390,139 446.7,91.3 503.3,65.7 560,47.3"/>
-                <text class="label-rent" x="566" y="51">Rent</text>
-                <text class="label-wage" x="566" y="147">Wages</text>
-              </svg>
-              <figcaption>Index, 2015 = 100. Sample data for layout only. Source: replace with your source.</figcaption>
+              <a class="preview" href="Unit-6-Project.html" aria-label="Read the full story: What makes a trail knock your wool socks off?">
+                <div class="preview-hero">
+                  <div class="preview-title">What makes a trail knock your wool socks off?</div>
+                  <div class="preview-sub">Modeling what drives AllTrails ratings</div>
+                  <div class="preview-by">
+                    <div><span>Author</span>Rhett Nelson</div>
+                    <div><span>Published</span>December 9, 2026</div>
+                  </div>
+                </div>
+                <div class="preview-toc">
+                  <div class="preview-toc-title">In this story</div>
+                  <ul>
+                    <li>The question</li>
+                    <li>The data</li>
+                    <li>How I tested it</li>
+                    <li>What matters most</li>
+                    <li>Does the type of route matter?</li>
+                    <li>Does the park matter?</li>
+                    <li>Can you trust the model?</li>
+                    <li>The moral of the story</li>
+                    <li>Limitations</li>
+                  </ul>
+                </div>
+              </a>
+              <figcaption>A preview of the full story. The R code is on the story page under “Show R code.”</figcaption>
             </figure>
           </div>
-
-          <details class="code">
-            <summary>The code behind this story</summary>
-            <div class="code-wrap">
-              <button class="copy-btn" type="button">Copy</button>
-<pre><code><span class="c"># Rents vs. wages, 2015-2024</span>
-<span class="f">library</span>(tidyverse)
-
-rent <span class="k">&lt;-</span> <span class="f">read_csv</span>(<span class="s">"data/rent.csv"</span>)
-
-indexed <span class="k">&lt;-</span> rent <span class="k">|&gt;</span>
-  <span class="f">pivot_longer</span>(<span class="f">c</span>(rent, wages), names_to = <span class="s">"series"</span>, values_to = <span class="s">"value"</span>) <span class="k">|&gt;</span>
-  <span class="f">group_by</span>(series) <span class="k">|&gt;</span>
-  <span class="f">mutate</span>(index = value <span class="k">/</span> <span class="f">first</span>(value) <span class="k">*</span> <span class="n">100</span>)
-
-<span class="f">ggplot</span>(indexed, <span class="f">aes</span>(year, index, colour = series)) <span class="k">+</span>
-  <span class="f">geom_line</span>(linewidth = <span class="n">1.2</span>) <span class="k">+</span>
-  <span class="f">scale_colour_manual</span>(values = <span class="f">c</span>(rent = <span class="s">"#0b6e7f"</span>, wages = <span class="s">"#d98e04"</span>)) <span class="k">+</span>
-  <span class="f">labs</span>(
-    title = <span class="s">"Rents rose faster than paychecks"</span>,
-    y = <span class="s">"Index (2015 = 100)"</span>, x = <span class="k">NULL</span>
-  ) <span class="k">+</span>
-  <span class="f">theme_minimal</span>(base_size = <span class="n">14</span>)
-
-<span class="f">ggsave</span>(<span class="s">"images/rent-vs-wages.png"</span>, width = <span class="n">8</span>, height = <span class="n">4.5</span>, dpi = <span class="n">200</span>)</code></pre>
-            </div>
-          </details>
         </article>
 
         <!-- ---------- STORY 2 (fake: its links go to a page that does not exist) ---------- -->
