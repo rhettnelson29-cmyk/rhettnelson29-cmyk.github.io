@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Name | Data stories and R code</title>
+  <meta name="description" content="Data journalism projects with the R code behind each story.">
+
+  <!-- Fonts (Google Fonts). The page still works if these fail to load. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --paper: #eef2f5;
+      --panel: #ffffff;
+      --ink: #12202e;
+      --muted: #52606d;
+      --line: #cfd8e0;
+      --accent: #0b6e7f;
+      --accent-2: #d98e04;
+      --code-bg: #101c2a;
+      --code-ink: #dbe6f0;
+
+      --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+      --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 1.125rem;
+      line-height: 1.65;
+    }
+
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--ink); }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+
+    .wrap {
+      width: min(1080px, 100% - 2.5rem);
+      margin-inline: auto;
+    }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .site-header .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 2rem;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .brand {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.125rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    nav { display: flex; gap: 1.5rem; font-family: var(--display); font-weight: 500; font-size: 1rem; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--ink); text-decoration: underline; }
+
+    /* ---------- Intro ---------- */
+    .intro { padding: clamp(3rem, 8vw, 6rem) 0 clamp(2.5rem, 6vw, 4rem); }
+    .intro h1 {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(2.5rem, 7vw, 4.75rem);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      margin: 0 0 1.5rem;
+      max-width: 15ch;
+    }
+    .intro p {
+      max-width: 38rem;
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1.75rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .tools li {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      padding: 0.25rem 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+    }
+
+    /* ---------- Stories ---------- */
+    .stories { padding-bottom: 4rem; }
+    .stories > .wrap > h2 {
+      font-family: var(--display);
+      font-size: 1.5rem;
+      margin: 0 0 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 3px solid var(--ink);
+    }
+
+    .story {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .story-body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem 2.5rem;
+      padding: clamp(1.25rem, 4vw, 2.5rem);
+    }
+    @media (min-width: 860px) {
+      .story-body { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+    }
+
+    .story-meta {
+      font-family: var(--display);
+      font-size: 0.9375rem;
+      color: var(--muted);
+      margin: 0 0 0.5rem;
+    }
+    .story h3 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(1.5rem, 3.4vw, 2.125rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin: 0 0 1rem;
+    }
+    .story p { margin: 0 0 1rem; }
+    .story-links { font-family: var(--display); font-weight: 500; font-size: 1rem; display: flex; gap: 1.25rem; flex-wrap: wrap; }
+
+    figure { margin: 0; }
+    figure svg, figure img { display: block; width: 100%; height: auto; }
+    figcaption {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+      line-height: 1.45;
+    }
+
+    /* Chart text (inline SVG sample) */
+    .chart text { font-family: var(--display); font-size: 12px; fill: var(--muted); }
+    .chart .label-rent { fill: var(--accent); font-weight: 700; font-size: 14px; }
+    .chart .label-wage { fill: #8a5a00; font-weight: 700; font-size: 14px; }
+
+    /* ---------- Code block ---------- */
+    details.code { border-top: 1px solid var(--line); }
+    details.code summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 1rem clamp(1.25rem, 4vw, 2.5rem);
+      font-family: var(--display);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.code summary::-webkit-details-marker { display: none; }
+    details.code summary::after {
+      content: "Show R code";
+      font-weight: 500;
+      color: var(--accent);
+      font-size: 0.9375rem;
+    }
+    details.code[open] summary::after { content: "Hide R code"; }
+    details.code summary:hover { background: var(--paper); }
+
+    .code-wrap { position: relative; background: var(--code-bg); }
+    .code-wrap pre {
+      margin: 0;
+      padding: 1.5rem clamp(1.25rem, 4vw, 2.5rem);
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.875rem;
+      line-height: 1.7;
+      color: var(--code-ink);
+      tab-size: 2;
+    }
+    .code-wrap code { font-family: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 0.8125rem;
+      color: var(--code-ink);
+      background: transparent;
+      border: 1px solid #3b4d61;
+      border-radius: 4px;
+      padding: 0.3rem 0.7rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #1d2e42; }
+
+    /* R syntax colours */
+    .c { color: #7f93a8; font-style: italic; }  /* comment  */
+    .k { color: #f0b34a; }                      /* keyword / operator */
+    .f { color: #6fd0e0; }                      /* function */
+    .s { color: #a8d98a; }                      /* string   */
+    .n { color: #f08a8a; }                      /* number   */
+
+    /* ---------- Footer ---------- */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0 3rem;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+    .site-footer p { margin: 0 0 0.5rem; }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#top">Your Name</a>
+      <nav aria-label="Main">
+        <a href="#stories">Stories</a>
+        <a href="#about">About</a>
+        <a href="https://github.com/your-username" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ===== INTRO: edit the headline and paragraph ===== -->
+    <section class="intro">
+      <div class="wrap">
+        <h1>Data stories, with the code shown.</h1>
+        <p>I'm a data journalist. Each project below pairs a story with the R code that produced it, so you can check the numbers and reuse the method.</p>
+        <p>Click “Show R code” on any story to read the script or copy it.</p>
+        <ul class="tools" aria-label="Tools I use">
+          <li>R</li>
+          <li>tidyverse</li>
+          <li>ggplot2</li>
+          <li>sf</li>
+          <li>Quarto</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== STORIES ===== -->
+    <section class="stories" id="stories">
+      <div class="wrap">
+        <h2>Stories</h2>
+
+        <!-- ---------- STORY 1 (sample: replace with your own) ---------- -->
+        <article class="story">
+          <div class="story-body">
+            <div>
+              <p class="story-meta">Housing &middot; Published 12 March 2025</p>
+              <h3>Rents rose faster than paychecks</h3>
+              <p>Sample text: summarise your finding in two or three sentences. Say what the data shows, where it comes from, and what readers should take away.</p>
+              <p class="story-links">
+                <a href="#">Read the full story</a>
+                <a href="data/rent.csv">Download the data</a>
+              </p>
+            </div>
+
+            <figure>
+              <!--
+                SAMPLE CHART (inline SVG). To use your own ggplot2 chart instead:
+                1. In R:  ggsave("images/rent-vs-wages.png", width = 8, height = 4.5, dpi = 200)
+                2. Upload the PNG to an "images" folder in your repo
+                3. Delete the <svg> below and use:
+                   <img src="images/rent-vs-wages.png" alt="Line chart comparing rent and wage growth, 2015 to 2024">
+              -->
+              <svg class="chart" viewBox="0 0 640 320" role="img" aria-labelledby="c1t c1d">
+                <title id="c1t">Rent and wage growth, 2015 to 2024</title>
+                <desc id="c1d">Sample line chart. Rent rises to 158 on an index where 2015 equals 100, while wages rise to 132.</desc>
+                <!-- gridlines -->
+                <g stroke="#cfd8e0" stroke-width="1">
+                  <line x1="50" y1="260" x2="560" y2="260"/>
+                  <line x1="50" y1="187" x2="560" y2="187"/>
+                  <line x1="50" y1="113" x2="560" y2="113"/>
+                  <line x1="50" y1="40" x2="560" y2="40"/>
+                </g>
+                <g text-anchor="end">
+                  <text x="42" y="264">100</text>
+                  <text x="42" y="191">120</text>
+                  <text x="42" y="117">140</text>
+                  <text x="42" y="44">160</text>
+                </g>
+                <g text-anchor="middle">
+                  <text x="50" y="282">2015</text>
+                  <text x="276" y="282">2019</text>
+                  <text x="560" y="282">2024</text>
+                </g>
+                <!-- wages -->
+                <polyline fill="none" stroke="#d98e04" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"
+                  points="50,260 106.7,252.7 163.3,241.7 220,230.7 276.7,219.7 333.3,208.7 390,194 446.7,175.7 503.3,157.3 560,142.7"/>
+                <!-- rent -->
+                <polyline fill="none" stroke="#0b6e7f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"
+                  points="50,260 106.7,245.3 163.3,227 220,205 276.7,186.7 333.3,172 390,139 446.7,91.3 503.3,65.7 560,47.3"/>
+                <text class="label-rent" x="566" y="51">Rent</text>
+                <text class="label-wage" x="566" y="147">Wages</text>
+              </svg>
+              <figcaption>Index, 2015 = 100. Sample data for layout only. Source: replace with your source.</figcaption>
+            </figure>
+          </div>
+
+          <details class="code">
+            <summary>The code behind this story</summary>
+            <div class="code-wrap">
+              <button class="copy-btn" type="button">Copy</button>
+<pre><code><span class="c"># Rents vs. wages, 2015-2024</span>
+<span class="f">library</span>(tidyverse)
+
+rent <span class="k">&lt;-</span> <span class="f">read_csv</span>(<span class="s">"data/rent.csv"</span>)
+
+indexed <span class="k">&lt;-</span> rent <span class="k">|&gt;</span>
+  <span class="f">pivot_longer</span>(<span class="f">c</span>(rent, wages), names_to = <span class="s">"series"</span>, values_to = <span class="s">"value"</span>) <span class="k">|&gt;</span>
+  <span class="f">group_by</span>(series) <span class="k">|&gt;</span>
+  <span class="f">mutate</span>(index = value <span class="k">/</span> <span class="f">first</span>(value) <span class="k">*</span> <span class="n">100</span>)
+
+<span class="f">ggplot</span>(indexed, <span class="f">aes</span>(year, index, colour = series)) <span class="k">+</span>
+  <span class="f">geom_line</span>(linewidth = <span class="n">1.2</span>) <span class="k">+</span>
+  <span class="f">scale_colour_manual</span>(values = <span class="f">c</span>(rent = <span class="s">"#0b6e7f"</span>, wages = <span class="s">"#d98e04"</span>)) <span class="k">+</span>
+  <span class="f">labs</span>(
+    title = <span class="s">"Rents rose faster than paychecks"</span>,
+    y = <span class="s">"Index (2015 = 100)"</span>, x = <span class="k">NULL</span>
+  ) <span class="k">+</span>
+  <span class="f">theme_minimal</span>(base_size = <span class="n">14</span>)
+
+<span class="f">ggsave</span>(<span class="s">"images/rent-vs-wages.png"</span>, width = <span class="n">8</span>, height = <span class="n">4.5</span>, dpi = <span class="n">200</span>)</code></pre>
+            </div>
+          </details>
+        </article>
+
+        <!-- ---------- STORY 2 (copy this whole <article> block for each new story) ---------- -->
+        <article class="story">
+          <div class="story-body">
+            <div>
+              <p class="story-meta">Topic &middot; Published date</p>
+              <h3>Your second story headline</h3>
+              <p>Short summary of the story and what the data shows.</p>
+              <p class="story-links">
+                <a href="#">Read the full story</a>
+                <a href="#">Download the data</a>
+              </p>
+            </div>
+            <figure>
+              <img src="images/your-chart.png" alt="Describe what the chart shows">
+              <figcaption>Chart description. Source: your source.</figcaption>
+            </figure>
+          </div>
+
+          <details class="code">
+            <summary>The code behind this story</summary>
+            <div class="code-wrap">
+              <button class="copy-btn" type="button">Copy</button>
+<pre><code><span class="c"># Paste your R code here.</span>
+<span class="c"># Use &amp;lt; for &lt; and &amp;gt; for &gt; so the browser shows them correctly.</span>
+<span class="f">library</span>(tidyverse)</code></pre>
+            </div>
+          </details>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section class="stories" id="about">
+      <div class="wrap">
+        <h2>About</h2>
+        <p style="max-width: 38rem;">Write two or three sentences about your background, the outlets you've worked for, and how readers can reach you.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Email: <a href="mailto:you@example.com">you@example.com</a></p>
+      <p>Code and data are on <a href="https://github.com/your-username/your-repo" rel="noopener">GitHub</a>.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Copy-to-clipboard for every code block
+    document.querySelectorAll(".copy-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var code = btn.parentElement.querySelector("code").innerText;
+        var done = function () {
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = "Copy"; }, 1800);
+        };
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(code).then(done);
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = code;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
